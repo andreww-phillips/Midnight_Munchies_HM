@@ -18,7 +18,7 @@ import java.util.UUID;
 /** Authenticated read access to post-delivery summaries; no billing commands. */
 @RestController
 @RequestMapping("/api/prc")
-@CrossOrigin(allowCredentials = "true", origins = "http://localhost:5173")
+@CrossOrigin(allowCredentials = "true", origins = "${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
 public class BillingController {
 
     private final BillingService billing;

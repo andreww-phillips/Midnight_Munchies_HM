@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dash")
-@CrossOrigin(allowCredentials = "true", origins = "http://localhost:5173")
+@CrossOrigin(allowCredentials = "true", origins = "${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
 public class DashController {
 
     private final MapService mapService;

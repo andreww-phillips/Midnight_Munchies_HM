@@ -58,8 +58,9 @@ the backend process and reset when it restarts. Ready orders waiting for a
 courier are the exception: DLV stores their FIFO queue and order snapshots in
 `backend/data/dlv-dispatch-queue.txt` so they can be restored after a backend
 restart. Set `DLV_DISPATCH_QUEUE_FILE` to change that location. The frontend
-uses the backend API at `http://localhost:8080`; `VITE_API_URL` can override
-that address if needed.
+calls same-origin `/api/...` URLs. Vite proxies these to the local backend at
+`http://127.0.0.1:8080` during development; nginx proxies them to `backend:8080`
+in containers. `VITE_API_URL` can override the API origin when explicitly needed.
 
 ### Terminal 1: Backend
 
@@ -191,9 +192,11 @@ Node.js install. Install Docker Desktop, then run this from the repository root:
 docker compose up --build
 ```
 
-The frontend is served at `http://localhost:5173` and the backend API at
-`http://localhost:8080`. The backend only accepts browser requests from
-`http://localhost:5173`, so keep that port for the frontend.
+The frontend is served at `http://localhost:5173`, including `/api/...` through
+nginx. The local compose file also exposes the backend at `http://localhost:8080`
+for direct inspection. Browser traffic uses the frontend's origin, so the public
+frontend port can change without rebuilding. `APP_CORS_ALLOWED_ORIGINS` allows
+specific direct cross-origin clients if needed; the container default is empty.
 
 Stop the containers with `Ctrl+C`, or `docker compose down`. Accounts, orders and
 menus live in memory and reset when the backend container restarts. The FIFO
@@ -203,3 +206,13 @@ dispatch queue file is kept in the `backend-data` volume;
 Optional settings (Supabase mode, Google Maps keys) go in a `.env` file at the
 repository root. `.env.example` lists every variable. Frontend values are baked
 into the build, so rebuild after changing them with `docker compose up --build`.
+
+## SOEN 343 demo platform (Route A)
+
+See [demo/README.md](demo/README.md) for the repository survey, deployment file
+report, demo logins, validation results and manual publishing/rehearsal steps.
+The platform uses `demo/compose.yaml`, with only the frontend public on port 80.
+The official workflow builds `backend frontend` for `linux/amd64` when the team
+pushes to the default branch or a tag. Image tags in the compose file remain
+placeholders until that workflow publishes them. No Docker installation is
+required on this machine; image and nginx runtime checks remain outstanding.

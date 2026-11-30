@@ -1,0 +1,40 @@
+# Replace BOTH placeholder tags with the image lines printed by GitHub Actions.
+x-demo:
+  web: frontend
+  port: 80
+
+services:
+  backend:
+    image: ghcr.io/andreww-phillips/midnight_munchies_hm-backend:placeholder
+    environment:
+      CATALOG_MODE: memory
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: "8080"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # Same-origin requests only; keep the local development default out of the demo.
+      APP_CORS_ALLOWED_ORIGINS: ""
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+      DLV_DISPATCH_QUEUE_FILE: /app/data/dlv-dispatch-queue.txt
+    volumes:
+      - backend-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  frontend:
+    image: ghcr.io/andreww-phillips/midnight_munchies_hm-frontend:placeholder
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  backend-data:

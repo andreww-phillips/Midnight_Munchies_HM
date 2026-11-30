@@ -1,0 +1,5 @@
+# Local use only, together with demo/compose.yaml; never submit this override.
+services:
+  frontend:
+    ports:
+      - "8080:80"

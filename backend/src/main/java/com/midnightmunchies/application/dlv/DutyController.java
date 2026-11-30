@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dlv/courier/duty")
-@CrossOrigin(allowCredentials = "true", origins = "http://localhost:5173")
+@CrossOrigin(allowCredentials = "true", origins = "${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
 public class DutyController extends DlvControllerSupport {
     private final CourierService courierService;
 

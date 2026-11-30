@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 /** Session-scoped history reads; request parameters cannot supply a viewer identity or role. */
 @RestController
 @RequestMapping("/api/prc/history")
-@CrossOrigin(allowCredentials = "true", origins = "http://localhost:5173")
+@CrossOrigin(allowCredentials = "true", origins = "${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
 public class OrderHistoryController {
 
     private final OrderHistoryService history;

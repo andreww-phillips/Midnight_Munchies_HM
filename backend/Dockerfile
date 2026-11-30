@@ -6,10 +6,10 @@ WORKDIR /build
 # until pom.xml changes.
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN ./mvnw -B -q dependency:go-offline
+RUN sh ./mvnw -B -q dependency:go-offline
 
 COPY src src
-RUN ./mvnw -B -q -DskipTests package
+RUN sh ./mvnw -B -q -DskipTests package
 
 # Run stage: a small JRE image that runs as a non-root user.
 FROM eclipse-temurin:21-jre

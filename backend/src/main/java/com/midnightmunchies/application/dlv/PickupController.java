@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/dlv/orders")
-@CrossOrigin(allowCredentials = "true", origins = "http://localhost:5173")
+@CrossOrigin(allowCredentials = "true", origins = "${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
 public class PickupController extends DlvControllerSupport {
     private final CourierService courierService;
 

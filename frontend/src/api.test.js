@@ -46,7 +46,7 @@ describe("restaurant order API", () => {
     fetch.mockResolvedValue(new Response(JSON.stringify(restored), { status: 200 }));
     await expect(api.resetSimulator()).resolves.toEqual(restored);
     const [url, options] = fetch.mock.calls[0];
-    expect(new URL(url).pathname).toBe("/api/dash/reset");
+    expect(url).toBe("/api/dash/reset");
     expect(options).toMatchObject({ method: "POST", credentials: "include" });
     expect(options.body).toBeUndefined();
   });
@@ -72,7 +72,7 @@ describe("restaurant order API", () => {
 
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, options] = fetch.mock.calls[0];
-    expect(new URL(url).pathname).toBe(path);
+    expect(url).toBe(path);
     expect(options.method || "GET").toBe(method);
     expect(options.credentials).toBe("include");
     expect(options.headers["Content-Type"]).toBe("application/json");
@@ -86,7 +86,7 @@ describe("restaurant order API", () => {
     await expect(api.submitReview("order-1", "COURIER", 5, "Great delivery.")).resolves.toEqual(saved);
 
     const [url, options] = fetch.mock.calls[0];
-    expect(new URL(url).pathname).toBe("/api/reviews/orders/order-1");
+    expect(url).toBe("/api/reviews/orders/order-1");
     expect(options).toMatchObject({ method: "POST", credentials: "include" });
     expect(JSON.parse(options.body)).toEqual({ target: "COURIER", rating: 5, text: "Great delivery." });
   });
@@ -102,7 +102,7 @@ describe("restaurant order API", () => {
       await expect(api.declineDelivery("order-1")).resolves.toEqual(result);
 
       const [url, options] = fetch.mock.calls[0];
-      expect(new URL(url).pathname).toBe("/api/dlv/orders/order-1/decline");
+      expect(url).toBe("/api/dlv/orders/order-1/decline");
       expect(options.method).toBe("POST");
       expect(options.credentials).toBe("include");
     });
@@ -113,7 +113,7 @@ describe("restaurant order API", () => {
       await expect(api.reassignDelivery("order-1")).resolves.toEqual({ queued: true });
 
       const [url, options] = fetch.mock.calls[0];
-      expect(new URL(url).pathname).toBe("/api/dlv/orders/order-1/reassign");
+      expect(url).toBe("/api/dlv/orders/order-1/reassign");
       expect(options.method).toBe("POST");
       expect(options.body).toBeUndefined();
     });
@@ -122,7 +122,7 @@ describe("restaurant order API", () => {
       fetch.mockResolvedValue(new Response(JSON.stringify({ active: [], queued: [] }), { status: 200 }));
 
       await expect(api.operatorDeliveries()).resolves.toEqual({ active: [], queued: [] });
-      expect(new URL(fetch.mock.calls[0][0]).pathname).toBe("/api/dlv/operator/deliveries");
+      expect(fetch.mock.calls[0][0]).toBe("/api/dlv/operator/deliveries");
     });
   });
 

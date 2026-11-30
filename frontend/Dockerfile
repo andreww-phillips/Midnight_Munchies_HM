@@ -5,10 +5,12 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY . .
+COPY index.html vite.config.js ./
+COPY public public
+COPY src src
 
 # Vite reads these at build time, so they are baked into the static files.
-ARG VITE_API_URL=http://localhost:8080
+ARG VITE_API_URL=
 ARG VITE_GOOGLE_MAPS_API_KEY=
 ARG VITE_GOOGLE_MAPS_MAP_ID=
 ENV VITE_API_URL=$VITE_API_URL \
