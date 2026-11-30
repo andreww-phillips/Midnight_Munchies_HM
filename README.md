@@ -213,6 +213,7 @@ See [demo/README.md](demo/README.md) for the repository survey, deployment file
 report, demo logins, validation results and manual publishing/rehearsal steps.
 The platform uses `demo/compose.yaml`, with only the frontend public on port 80.
 The official workflow builds `backend frontend` for `linux/amd64` when the team
-pushes to the default branch or a tag. Image tags in the compose file remain
-placeholders until that workflow publishes them. No Docker installation is
-required on this machine; image and nginx runtime checks remain outstanding.
+pushes to the default branch or a tag. Both images were built and published
+successfully from commit `096b4b2`; the compose file pins that published SHA.
+No Docker installation is required on this machine. Container rehearsal,
+nginx runtime checks and platform validation remain outstanding.

@@ -145,7 +145,7 @@ ignored `backend/target/`; generated frontend output is under ignored
 ## Validation
 
 Local tools: Java 21 and Node 24. Docker's frontend build uses Node 22; that Linux
-build remains for GitHub Actions. No Docker software was installed.
+build has now passed on GitHub Actions. No Docker software was installed locally.
 
 | Check | Result |
 |---|---|
@@ -161,33 +161,34 @@ build remains for GitHub Actions. No Docker software was installed.
 | YAML/static checks | Parsed compose files/workflow with duplicate-key rejection; checked platform key allowlist, image references, explicit values, healthchecks, dependency graph, volume declaration, `x-demo`, context inputs and nginx forwarding/SPA configuration. The initial workflow matched the official example byte-for-byte; optional Maps browser-key forwarding was subsequently added. Both workflow shell steps are checked with `bash -n` before publishing. |
 | Secret/build input checks | No tracked real env files or common credential patterns; Docker input files are tracked or newly created/unignored files awaiting the team's manual commit. Final bundle has no localhost API URL or common credential-pattern match. |
 | `git diff --check` | Passed. |
+| GitHub Actions image builds/publication | Passed for both services with `docker buildx build --platform linux/amd64 --push`. [Successful run](https://github.com/andreww-phillips/Midnight_Munchies_HM/actions/runs/46463531511), source commit `096b4b2484819949bc2c31e268bd8bf6b903ee8f`. The compose file now pins these published images. |
+| Maps repository secret | Verified that `VITE_GOOGLE_MAPS_API_KEY` exists by reading GitHub secret metadata only. Its value and Google Cloud referrer/API restrictions were not inspected; browser runtime remains unverified. |
 
 Sandbox restrictions initially blocked Maven cache locks and npm build/test
 subprocesses. Those checks were rerun with the required permissions. Their
 initial sandbox errors are not reported as application build failures.
 
-Docker image builds, `docker compose config`, nginx `-t`, container DNS/healthcheck
-execution, volume permissions/persistence, published image pull/architecture,
-empty-volume rehearsal and the official platform checker were not run. Static
-policy checks are not a substitute for the platform checker.
+Local Docker image builds, `docker compose config`, nginx `-t`, container
+DNS/healthcheck execution, volume permissions/persistence, published image pulls,
+registry manifest architecture inspection, empty-volume rehearsal and the
+official platform checker were not run. GitHub Actions did build and publish
+both images for `linux/amd64` successfully. Static policy checks are not a
+substitute for the platform checker.
 
 ## Remaining manual steps (team)
 
-1. Review every diff, including the two existing test-suite problems above.
-   The team has now authorized committing and pushing the prepared deployment
-   files, including the new test and Maps workflow configuration, to trigger
-   GitHub publishing. Local agent-kit input files remain untouched. Package
-   visibility changes and platform submissions remain manual team actions.
-2. Push to the default branch when ready to publish. This starts the official
-   workflow automatically. Wait for both `linux/amd64` builds to pass.
-3. Copy both exact `image:` lines from that run's Summary into
-   `demo/compose.yaml`, replacing `:placeholder` with the published commit SHA.
-   The prepared repository prefix is `ghcr.io/andreww-phillips/midnight_munchies_hm`;
-   if publishing from a different fork, use that run's prefix too.
-4. Make each GHCR package public yourself, or provide a separate expiring
+The team authorized the commit/push and automatic GitHub publication after the
+initial local preparation. Deployment commit `096b4b2` is pushed to `main`, both
+image builds/publications passed, and `demo/compose.yaml` now pins those image
+tags. Local agent-kit input files remain untouched. Package visibility changes
+and platform submissions remain manual team actions.
+
+1. Review the two baseline test-suite problems documented above and verify that
+   the Maps browser key is restricted to Maps JavaScript API and the demo domain.
+2. Make each GHCR package public yourself, or provide a separate expiring
    read-only `read:packages` registry token on the platform. Do not use the
    workflow's ephemeral token for platform pulls.
-5. On a Docker-equipped machine, rehearse with the published images and a fresh
+3. On a Docker-equipped machine, rehearse with the published images and a fresh
    named volume. Use a disposable Compose project so existing local data is safe:
 
    ```bash
@@ -206,13 +207,13 @@ policy checks are not a substitute for the platform checker.
    docker compose -p midnight-demo-rehearsal -f demo/compose.yaml -f demo/rehearse.yaml down -v
    ```
 
-6. Paste only `demo/compose.yaml` (with real published image tags) into the
+4. Paste only `demo/compose.yaml` (with real published image tags) into the
    platform's **Check compose file** page. Resolve any reported errors, then
    submit/deploy yourself. Check a login/write request through the actual HTTPS
    demo address. Submit neither the root local compose file nor `rehearse.yaml`.
 
-Image builds still required (GitHub Actions performs the equivalent build and
-publish for the team):
+Equivalent local build commands, not run locally because Docker is unavailable
+(both service images were instead built and published by GitHub Actions):
 
 ```bash
 docker build --platform linux/amd64 -t check/backend backend
@@ -221,11 +222,11 @@ docker build --platform linux/amd64 -t check/frontend frontend
 
 ## Required final checklist
 
-- `demo/compose.yaml` created: **done** (image tags remain placeholders until the team publishes).
+- `demo/compose.yaml` created: **done** (both images pinned to the successfully published `096b4b2` source SHA).
 - `.github/workflows/publish-demo-images.yml` created with `SERVICES` set to the service folders: **done** (`SERVICES: "backend frontend"`).
 - A `Dockerfile` in each service folder: **done** (`backend/`, `frontend/`; updated existing Dockerfiles).
 - Each `docker build --platform linux/amd64` run: **not done** (Docker is not installed):
   - `docker build --platform linux/amd64 -t check/backend backend`: **not done**; not run because Docker is unavailable.
   - `docker build --platform linux/amd64 -t check/frontend frontend`: **not done**; not run because Docker is unavailable.
 - No secrets committed: **done** (no real credentials found in deployment source or the key-free validation bundle; ignored local env excluded from image inputs; no rotation identified; an optional restricted Maps browser key is public in any image built with it).
-- What you could not verify: **not done** for Docker image builds/config, nginx runtime, container DNS/healthchecks/volume permissions and persistence, published image availability/architecture, empty-volume rehearsal, and official platform validation/deployment. Full test suites are not green due to the baseline failures documented above.
+- What you could not verify: **not done** for local Docker builds/config, nginx runtime, container DNS/healthchecks/volume permissions and persistence, registry pulls/manifest inspection, empty-volume rehearsal, Maps browser runtime/restrictions, and official platform validation/deployment. Cloud image builds/publication passed. Full test suites are not green due to the baseline failures documented above.
